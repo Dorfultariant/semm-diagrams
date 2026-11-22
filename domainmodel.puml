@@ -1,0 +1,243 @@
+@startuml DomainModel
+
+title Domain Model AudioNow
+
+'' Conceptual domain model of AudioNow.
+'' The packages follow the nodes of the deployment diagram, so each class shows
+'' where its data is stored.
+'' Cardinalities on the lines are 1:N, N:1, N:N and 1:1.
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty methods
+
+'' New AudioNow data in the main PostgreSQL database
+package "Main Database (PostgreSQL)" {
+  class User {
+    userID: ID
+    email: String
+    passwordHash: String
+    displayName: String
+    registerDay: DateTime
+    legacyCustomerID: String
+  }
+
+  '' Content creator and administrator are users with extra rights
+  class ContentCreator {
+    channelName: String
+    biography: String
+  }
+
+  class Administrator {
+    department: String
+  }
+
+  class Subscription {
+    startDay: Date
+    endDay: Date
+    status: String
+    monthlyPriceEur: Decimal
+  }
+
+  class Podcast {
+    podcastID: ID
+    title: String
+    description: String
+    category: String
+    durationSec: Integer
+    accessLevel: String
+    archived: Boolean
+  }
+
+  class VoiceRoom {
+    roomID: ID
+    name: String
+    visibility: String
+    createDay: DateTime
+    active: Boolean
+  }
+
+  '' Special events give selected user groups access to podcasts for a limited time (UC-7)
+  class SpecialEvent {
+    eventID: ID
+    name: String
+    startDay: DateTime
+    endDay: DateTime
+    targetGroup: String
+  }
+
+  class Like {
+    likeDay: DateTime
+  }
+
+  class Tip {
+    tokens: Integer
+    sentDay: DateTime
+  }
+
+  '' Offline downloads for paid users (UC-6)
+  class Download {
+    deviceID: String
+    downloadDay: DateTime
+    status: String
+  }
+}
+
+'' Advertisement database: ads and user profiling for better ad revenue
+package "Advertisement Database" {
+  class Advertisement {
+    adID: ID
+    title: String
+    audioUrl: String
+    targetCategory: String
+    validFrom: Date
+    validTo: Date
+  }
+
+  class AdImpression {
+    playedDay: DateTime
+  }
+
+  class UserProfile {
+    interests: String
+    ageRange: String
+    country: String
+  }
+}
+
+'' Analytics database: data needed for the legal listening reports (UC-8)
+package "Analytics and Report Database" {
+  '' guestID is used for listeners without an account, so they are also counted in reports
+  class ListeningRecord {
+    recordID: ID
+    guestID: String
+    startDay: DateTime
+    secondsListened: Integer
+    deviceType: String
+  }
+
+  class UsageReport {
+    reportID: ID
+    periodStartDay: Date
+    periodEndDay: Date
+    format: String
+    generationDay: DateTime
+  }
+
+  '' Changes made in content management are logged here (UC-7)
+  class AuditLogEntry {
+    timestamp : DateTime
+    action : String
+    targetID : String
+  }
+}
+
+'' Purchase data lives in the existing MediaFun systems and the external payment gateway.
+'' The id formats of these systems are not known, so only generic ID is used.
+package "MediaFun Existing System / Payment Provider" {
+  '' One product concept so merchandise, subscriptions and tokens share the same purchase flow
+  class Product {
+    productID: ID
+    name: String
+    description: String
+    priceEur: Decimal
+  }
+
+  class Merchandise {
+    stock: Integer
+    available: Boolean
+  }
+
+  class SubscriptionPlan {
+    periodMonths: Integer
+  }
+
+  class TokenPackage {
+    tokens: Integer
+  }
+
+  class Order {
+    orderID: ID
+    createDay: DateTime
+    status: String
+    totalEur: Decimal
+  }
+
+  class OrderItem {
+    quantity: Integer
+    unitPriceEur: Decimal
+  }
+
+  '' Card and bank details are not stored, only the status and reference of the payment
+  class Payment {
+    paymentID: ID
+    amountEur: Decimal
+    status: String
+    paidDay: DateTime
+  }
+
+  class Receipt {
+    receiptNumber : String
+    issueDay : DateTime
+  }
+}
+
+'' Generalizations
+User <|-- ContentCreator
+User <|-- Administrator
+
+Product <|-- Merchandise
+Product <|-- SubscriptionPlan
+Product <|-- TokenPackage
+
+'' Users and profiles
+User "N" -- "N" User
+User "1" -- "1" UserProfile
+
+'' Subscriptions
+User "1" -- "N" Subscription
+Subscription "N" -- "1" SubscriptionPlan
+
+'' Podcasts and likes
+ContentCreator "1" -- "N" Podcast
+User "1" -- "N" Like
+Like "N" -- "1" Podcast
+Like "N" -- "1" ContentCreator
+
+'' Voicerooms
+User "1" -- "N" VoiceRoom
+User "N" -- "N" VoiceRoom
+VoiceRoom "N" -- "1" Podcast
+
+'' Special events
+Administrator "1" -- "N" SpecialEvent
+SpecialEvent "N" -- "N" Podcast
+
+'' Downloads
+User "1" -- "N" Download
+Download "N" -- "1" Podcast
+
+'' Listening statistics and ads
+User "1" -- "N" ListeningRecord
+Podcast "1" -- "N" ListeningRecord
+VoiceRoom "1" -- "N" ListeningRecord
+Advertisement "1" -- "N" AdImpression
+ListeningRecord "1" -- "N" AdImpression
+
+'' Reports and audit log
+Administrator "1" -- "N" UsageReport
+Administrator "1" -- "N" AuditLogEntry
+
+'' Tips
+User "1" -- "N" Tip
+ContentCreator "1" -- "N" Tip
+
+'' Purchases
+User "1" -- "N" Order
+Order "1" *-- "N" OrderItem
+OrderItem "N" -- "1" Product
+Order "1" -- "1" Payment
+Payment "1" -- "1" Receipt
+Subscription "1" -- "1" Payment
+
+@enduml
