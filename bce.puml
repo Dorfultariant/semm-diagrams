@@ -1,0 +1,40 @@
+@startuml
+
+title BCE Diagram, Subscription Purchase
+skinparam shadowing false
+
+rectangle "AudioNow" {
+  boundary "Subscription Page" as SubscriptionPage
+  boundary "Payment Interface" as PaymentInterface
+  boundary "Confirmation Page" as ConfirmationPage
+  boundary "Payment Error Page" as ErrorPage #F4B6B6
+
+  control "Request payment" as RequestPayment
+  control "Activate subscription" as Activate
+  control "Show payment error" as ShowError #F4B6B6
+
+  entity "Payment" as Payment
+  entity "Subscription" as Subscription
+}
+
+actor "User" as User
+actor "Payment Service\nProvider" as PSP
+
+User --> SubscriptionPage
+SubscriptionPage --> RequestPayment
+RequestPayment --> Payment
+RequestPayment --> PaymentInterface
+PaymentInterface --> PSP
+PSP --> PaymentInterface
+PaymentInterface --> RequestPayment
+
+RequestPayment --> Activate
+Activate --> Subscription
+Activate --> ConfirmationPage
+ConfirmationPage --> User
+
+RequestPayment --> ShowError
+ShowError --> ErrorPage
+ErrorPage --> User
+
+@enduml
