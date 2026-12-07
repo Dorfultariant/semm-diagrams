@@ -1,0 +1,32 @@
+@startuml
+title Use-case Diagram Media Player Control
+left to right direction
+
+actor User
+actor "Advertisement System" as AdSys
+
+rectangle AudioNow {
+  usecase "Listen podcast" as Listen
+  usecase "Pause / resume playback" as Pause
+  usecase "Adjust track position" as Seek
+  usecase "Move to adjacent podcast" as Next
+  usecase "Adjust volume" as Volume
+  usecase "Check access rights" as Access
+  usecase "Save listening progress" as Progress
+  usecase "Play advertisement" as Ad
+  usecase "Suggest download" as Suggest
+}
+
+User -- Listen
+User -- Pause
+User -- Seek
+User -- Next
+User -- Volume
+
+Listen ..> Access : <<include>>
+Listen ..> Progress : <<include>>
+Ad ..> Listen : <<extend>>
+Suggest ..> Listen : <<extend>>
+
+Ad -- AdSys
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+title Communication Diagram Media Player Control
+
+actor "user : AudioNow Customer" as user
+boundary "mediaPlayer : Media Player" as player
+control "playbackService : Playback Service" as playback
+control "accessService : Access Service" as access
+control "advertisementService : Advertisement Service" as adService
+entity "podcast : Podcast" as podcast
+entity "listeningProgress : Listening Progress" as progress
+entity "listeningData : Listening Data" as listening
+entity "advertisementData : Advertisement Data" as adData
+
+user -right-> player : 1: selectEpisode()\n6: useControls()\n8: stopListening()\n→
+player -up-> user : 5: listenPodcast()\n↑
+player -down-> playback : 2: requestPlayback()\n4: playAudio()\n7: sendCommand()\n9: stopPlayback()\n↓
+playback -up-> access : 2.1: checkAccessRights()\n2.2: accessGranted()\n↑
+playback -left-> podcast : 2.3: getEpisode()\n←
+playback -down-> progress : 2.4: getLastPosition()\n7.1: saveProgress()\n9.1: saveProgress()\n↓
+playback -down-> listening : 9.2: recordListeningEvent()\n↓
+playback -right-> adService : 3: [free plan] requestAdvertisement()\n→
+adService -down-> adData : 3.1: selectAdvertisement()\n3.2: recordAdView()\n↓
+@enduml

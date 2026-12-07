@@ -1,0 +1,35 @@
+@startuml
+title Activity Diagram Media Player Control
+
+start
+:Select podcast episode;
+if (Access rights to episode?) then (No)
+  :Display episode not available on plan;
+  :Offer subscription or purchase;
+  stop
+else (Yes)
+endif
+
+repeat
+  :Load episode from last saved position;
+  if (Free plan or no account?) then (Yes)
+    :Play advertisement;
+    :Record advertisement view;
+  else (No)
+  endif
+  :Start playback;
+  repeat
+    :Use media player controls\n(pause, resume, volume, position, adjacent podcast);
+    if (Control pressed repeatedly?) then (Yes)
+      :Execute only latest command;
+    else (No)
+      :Execute command;
+    endif
+    :Save listening progress;
+  repeat while (Continue listening?) is (Yes) not (No)
+  :Record listening event;
+repeat while (Episode ended and next podcast in queue?) is (Yes) not (No)
+
+:Stop listening;
+stop
+@enduml

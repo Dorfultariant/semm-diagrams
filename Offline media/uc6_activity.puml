@@ -1,0 +1,49 @@
+@startuml
+title Activity Diagram Offline Media Consumption
+
+start
+:Open dedicated application;
+if (Authenticated?) then (Yes)
+else (No)
+  :Redirect to login;
+  :Authenticate user;
+endif
+
+:View available podcasts;
+:Select podcast;
+:Press download button;
+
+if (Active paid subscription?) then (No)
+  :Display download requires paid plan;
+  :Offer subscription purchase;
+  stop
+else (Yes)
+endif
+
+while (Enough storage space?) is (No)
+  :Delete earlier downloads\nor select lower quality;
+endwhile (Yes)
+
+:Select download quality and location;
+
+repeat
+  :Download podcast and show progress;
+repeat while (Connection lost?) is (Yes, resume when connection returns) not (No)
+
+:Store podcast locally in encrypted form;
+:Show podcast in downloads view;
+
+if (Subscription valid or offline less than 30 days?) then (Yes)
+  :Listen to podcast in offline mode;
+else (No)
+  :Lock downloaded podcasts until subscription is renewed;
+endif
+
+if (Delete downloaded podcast?) then (Yes)
+  :Confirm deletion;
+  :Remove podcast from local storage;
+else (No)
+endif
+
+stop
+@enduml

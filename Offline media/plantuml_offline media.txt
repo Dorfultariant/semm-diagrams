@@ -1,0 +1,25 @@
+@startuml
+title Use-case Diagram Offline Media Consumption
+left to right direction
+
+actor User
+
+rectangle AudioNow {
+  usecase "Download podcast" as Download
+  usecase "Authenticate" as Auth
+  usecase "Verify subscription" as Verify
+  usecase "Check storage space" as Storage
+  usecase "Purchase subscription" as Purchase
+  usecase "Listen offline" as Offline
+  usecase "Delete downloaded podcast" as Delete
+}
+
+User -- Download
+User -- Offline
+User -- Delete
+
+Download ..> Auth : <<include>>
+Download ..> Verify : <<include>>
+Download ..> Storage : <<include>>
+Purchase ..> Download : <<extend>>
+@enduml

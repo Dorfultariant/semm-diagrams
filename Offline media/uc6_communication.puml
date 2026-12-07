@@ -1,0 +1,24 @@
+@startuml
+title Communication Diagram Offline Media Consumption
+
+actor "user : AudioNow Customer" as user
+boundary "downloadPage : Download Page" as page
+boundary "downloadsView : Downloads View" as view
+control "authenticationService : Authentication Service" as auth
+control "subscriptionService : Subscription Service" as subService
+control "downloadService : Download Service" as download
+entity "subscription : Subscription" as subscription
+entity "podcastFile : Podcast File" as file
+entity "localStorage : Local Storage" as local
+
+user -right-> page : 1: openApplication()\n2: selectPodcast()\n3: pressDownload()\n5: selectQuality()\n→
+page -up-> auth : 1.1: verifyUser()\n1.2: authenticationSuccess()\n↑
+page -down-> subService : 3.1: checkSubscription()\n↓
+subService -down-> subscription : 3.2: getSubscriptionStatus()\n3.3: subscriptionActive()\n↓
+page -right-> download : 4: checkStorageSpace()\n6: startDownload(quality, location)\n→
+download -up-> file : 6.1: fetchPodcastFile()\n↑
+download -down-> local : 4.1: getFreeSpace()\n6.2: storeEncrypted()\n↓
+download -right-> view : 6.3: showInDownloads()\n→
+user -down-> view : 7: openDownloads()\n8: listenOffline()\n↓
+view -down-> local : 8.1: loadPodcast()\n↓
+@enduml
